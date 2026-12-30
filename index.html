@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Twojego zarobku</title>
+  <!-- Ładowanie czcionki Inter oraz Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: '#09090b',
+            card: '#111113',
+            inputbg: '#18181b',
+            borderline: '#27272a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Stylizacja własnego suwaka (range input) dla spójnego, nowoczesnego wyglądu w ciemnym motywie */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #27272a;
+      outline: none;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.06);
+      box-shadow: 0 3px 12px rgba(255, 255, 255, 0.25);
+    }
+
+    input[type="range"].custom-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input[type="range"].custom-slider::-moz-range-thumb:hover {
+      transform: scale(1.06);
+    }
+
+    /* Ukrycie strzałek spin-button w polu liczbowym dla czystszego wyglądu */
+    input[type="number"].no-spinner::-webkit-inner-spin-button,
+    input[type="number"].no-spinner::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].no-spinner {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-surface text-zinc-100 font-sans antialiased min-h-screen flex flex-col items-center py-6 px-4 sm:py-10">
+  <!-- Główny kontener mobilny/responsywny -->
+  <main class="w-full max-w-md mx-auto flex flex-col gap-6">
+    <!-- Nagłówek -->
+    <header class="space-y-2 pt-1">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        Kalkulator Twojego zarobku
+      </h1>
+      <p class="text-sm text-zinc-400 leading-relaxed">
+        Sprawdź, ile zostaje z jednego zlecenia przed podatkiem i pozostałymi kosztami firmy.
+      </p>
+    </header>
+
+    <!-- Karta z parametrami wejściowymi -->
+    <section
+      aria-label="Parametry zlecenia"
+      class="bg-card border border-borderline rounded-2xl p-5 sm:p-6 space-y-6 shadow-xl"
+    >
+      <!-- 1. Liczba kelnerów -->
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="waitersRange" class="text-sm font-medium text-zinc-200">
+            Liczba kelnerów
+          </label>
+          <span class="text-xs text-zinc-500">0 – 300</span>
+        </div>
+        <div id="waitersValue" class="text-xl font-bold text-white tabular-nums">
+          50
+        </div>
+        <input
+          id="waitersRange"
+          type="range"
+          min="0"
+          max="300"
+          step="1"
+          value="50"
+          class="custom-slider"
+        />
+      </div>
+
+      <!-- 2. Godziny pracy -->
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="hoursRange" class="text-sm font-medium text-zinc-200">
+            Godziny pracy
+          </label>
+          <span class="text-xs text-zinc-500">0 – 300 h</span>
+        </div>
+        <div id="hoursValue" class="text-xl font-bold text-white tabular-nums">
+          16 h
+        </div>
+        <input
+          id="hoursRange"
+          type="range"
+          min="0"
+          max="300"
+          step="1"
+          value="16"
+          class="custom-slider"
+        />
+      </div>
+
+      <!-- 3. Cena dla klienta -->
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="clientPriceRange" class="text-sm font-medium text-zinc-200">
+            Cena dla klienta
+          </label>
+          <span class="text-xs text-zinc-500">0 – 300 zł/h</span>
+        </div>
+        <div id="clientPriceValue" class="text-xl font-bold text-white tabular-nums">
+          150 zł/h
+        </div>
+        <input
+          id="clientPriceRange"
+          type="range"
+          min="0"
+          max="300"
+          step="1"
+          value="150"
+          class="custom-slider"
+        />
+      </div>
+
+      <!-- 4. Wynagrodzenie kelnera -->
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="waiterWageRange" class="text-sm font-medium text-zinc-200">
+            Wynagrodzenie kelnera
+          </label>
+          <span class="text-xs text-zinc-500">0 – 300 zł/h</span>
+        </div>
+        <div id="waiterWageValue" class="text-xl font-bold text-white tabular-nums">
+          33.00 zł/h
+        </div>
+        <input
+          id="waiterWageRange"
+          type="range"
+          min="0"
+          max="300"
+          step="0.5"
+          value="33"
+          class="custom-slider"
+        />
+      </div>
+
+      <!-- 5. Pozostałe koszty zlecenia -->
+      <div class="space-y-2.5 pt-1">
+        <label for="otherCostsInput" class="block text-sm font-medium text-zinc-200">
+          Pozostałe koszty zlecenia
+        </label>
+        <div class="relative">
+          <input
+            id="otherCostsInput"
+            type="number"
+            min="0"
+            step="any"
+            value="300"
+            class="no-spinner w-full bg-inputbg border border-borderline focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-3 text-base font-medium text-white outline-none transition"
+            placeholder="0"
+          />
+          <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-zinc-400">
+            zł
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Podsumowanie wyników -->
+    <section aria-label="Podsumowanie zlecenia" class="space-y-4 px-1">
+      <div class="space-y-3 text-sm sm:text-base">
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-zinc-400">Przychód netto</span>
+          <span id="netRevenueDisplay" class="font-semibold text-white tabular-nums">
+            120 000 zł
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-zinc-400">Wynagrodzenia brutto</span>
+          <span id="grossWagesDisplay" class="font-semibold text-white tabular-nums">
+            26 400 zł
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-zinc-400">Pozostałe koszty</span>
+          <span id="otherCostsDisplay" class="font-semibold text-white tabular-nums">
+            300 zł
+          </span>
+        </div>
+      </div>
+
+      <hr class="border-borderline my-4" />
+
+      <!-- Główny wynik -->
+      <div class="space-y-2">
+        <p class="text-sm sm:text-base text-zinc-200 leading-snug">
+          Różnica przed składkami pracodawcy, podatkiem i kosztami właściciela
+        </p>
+        <div
+          id="diffDisplay"
+          class="text-3xl sm:text-4xl font-bold text-emerald-400 tracking-tight tabular-nums pt-0.5"
+        >
+          93 300 zł
+        </div>
+      </div>
+
+      <!-- Stopka z zastrzeżeniem -->
+      <p class="text-xs text-zinc-500 leading-relaxed pt-2">
+        To uproszczona symulacja. Nie uwzględnia wszystkich kosztów zatrudnienia kelnerów, VAT ani podatku dochodowego.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Formatuje liczbę ze spacjami jako separatorem tysięcy
+     * oraz opcjonalnie z miejscami po przecinku.
+     */
+    function formatNumberWithSpaces(value, decimals = 0) {
+      const safeNum = Number.isFinite(value) ? value : 0;
+      const fixed = safeNum.toFixed(decimals);
+      const parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return decimals > 0 ? parts.join('.') : parts[0];
+    }
+
+    /**
+     * Aktualizuje wizualny pasek postępu (wypełnienie przed suwakiem)
+     * dla elementu <input type="range">.
+     */
+    function updateSliderFill(slider) {
+      try {
+        const min = parseFloat(slider.min) || 0;
+        const max = parseFloat(slider.max) || 100;
+        const val = parseFloat(slider.value) || 0;
+        const percentage = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        const clamped = Math.max(0, Math.min(100, percentage));
+        slider.style.background = `linear-gradient(to right, #e4e4e7 0%, #e4e4e7 ${clamped}%, #27272a ${clamped}%, #27272a 100%)`;
+      } catch (err) {
+        console.error('Błąd aktualizacji suwaka:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const waitersRange = document.getElementById('waitersRange');
+      const hoursRange = document.getElementById('hoursRange');
+      const clientPriceRange = document.getElementById('clientPriceRange');
+      const waiterWageRange = document.getElementById('waiterWageRange');
+      const otherCostsInput = document.getElementById('otherCostsInput');
+
+      const waitersValue = document.getElementById('waitersValue');
+      const hoursValue = document.getElementById('hoursValue');
+      const clientPriceValue = document.getElementById('clientPriceValue');
+      const waiterWageValue = document.getElementById('waiterWageValue');
+
+      const netRevenueDisplay = document.getElementById('netRevenueDisplay');
+      const grossWagesDisplay = document.getElementById('grossWagesDisplay');
+      const otherCostsDisplay = document.getElementById('otherCostsDisplay');
+      const diffDisplay = document.getElementById('diffDisplay');
+
+      function recalculate() {
+        try {
+          const waiters = parseFloat(waitersRange.value) || 0;
+          const hours = parseFloat(hoursRange.value) || 0;
+          const clientPrice = parseFloat(clientPriceRange.value) || 0;
+          const waiterWage = parseFloat(waiterWageRange.value) || 0;
+
+          let otherCosts = parseFloat(otherCostsInput.value);
+          if (!Number.isFinite(otherCosts) || otherCosts < 0) {
+            otherCosts = 0;
+          }
+
+          // Aktualizacja etykiet wartości przy suwakach
+          waitersValue.textContent = formatNumberWithSpaces(waiters, 0);
+          hoursValue.textContent = `${formatNumberWithSpaces(hours, 0)} h`;
+          clientPriceValue.textContent = `${formatNumberWithSpaces(clientPrice, 0)} zł/h`;
+          waiterWageValue.textContent = `${waiterWage.toFixed(2)} zł/h`;
+
+          // Aktualizacja wypełnienia suwaków
+          [waitersRange, hoursRange, clientPriceRange, waiterWageRange].forEach(updateSliderFill);
+
+          // Obliczenia finansowe
+          const netRevenue = waiters * hours * clientPrice;
+          const grossWages = waiters * hours * waiterWage;
+          const difference = netRevenue - grossWages - otherCosts;
+
+          // Formatowanie wyników
+          const hasDecimals = !Number.isInteger(netRevenue) || !Number.isInteger(grossWages) || !Number.isInteger(otherCosts) || !Number.isInteger(difference);
+          const decimals = hasDecimals ? 2 : 0;
+
+          netRevenueDisplay.textContent = `${formatNumberWithSpaces(netRevenue, decimals)} zł`;
+          grossWagesDisplay.textContent = `${formatNumberWithSpaces(grossWages, decimals)} zł`;
+          otherCostsDisplay.textContent = `${formatNumberWithSpaces(otherCosts, decimals)} zł`;
+          diffDisplay.textContent = `${formatNumberWithSpaces(difference, decimals)} zł`;
+
+          // Zmiana koloru wyniku jeśli wyjdzie ujemny
+          if (difference < 0) {
+            diffDisplay.classList.remove('text-emerald-400');
+            diffDisplay.classList.add('text-rose-400');
+          } else {
+            diffDisplay.classList.remove('text-rose-400');
+            diffDisplay.classList.add('text-emerald-400');
+          }
+        } catch (error) {
+          console.error('Błąd przeliczania kalkulatora:', error);
+        }
+      }
+
+      // Nasłuchiwanie zmian na wszystkich kontrolkach
+      [waitersRange, hoursRange, clientPriceRange, waiterWageRange, otherCostsInput].forEach((el) => {
+        el.addEventListener('input', recalculate);
+        el.addEventListener('change', recalculate);
+      });
+
+      // Pierwsze przeliczenie po załadowaniu strony
+      recalculate();
+    });
+  </script>
+</body>
+</html>
